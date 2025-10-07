@@ -39,6 +39,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.agregarTarea = agregarTarea;
 exports.menuAgregarTarea = menuAgregarTarea;
 exports.menuVerTareas = menuVerTareas;
+exports.buscarTarea = buscarTarea;
+exports.menuBuscarTarea = menuBuscarTarea;
+exports.eliminarTarea = eliminarTarea;
+exports.menuEliminarTarea = menuEliminarTarea;
+exports.salir = salir;
 var readline = require("readline");
 var rl = readline.createInterface({
     input: process.stdin,
@@ -157,4 +162,82 @@ function menuVerTareas() {
             }
         });
     });
+}
+function buscarTarea(criterio) {
+    var criterioLower = criterio.toLowerCase();
+    return tareas.filter(function (t) {
+        return t.nombre.toLowerCase().includes(criterioLower) ||
+            (t.descripcion && t.descripcion.toLowerCase().includes(criterioLower));
+    });
+}
+function menuBuscarTarea() {
+    return __awaiter(this, void 0, void 0, function () {
+        var criterio, resultados;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0: return [4 /*yield*/, preguntar("Ingresá el texto a buscar: ")];
+                case 1:
+                    criterio = _a.sent();
+                    resultados = buscarTarea(criterio);
+                    if (resultados.length === 0) {
+                        console.log("\nNo se encontraron tareas con ese criterio.");
+                    }
+                    else {
+                        console.log("\nTAREAS ENCONTRADAS:");
+                        resultados.forEach(function (tarea, index) {
+                            console.log("".concat(index + 1, ". ").concat(tarea.nombre, " - Estado: ").concat(tarea.estado, " - Dificultad: ").concat(tarea.dificultad));
+                            if (tarea.descripcion) {
+                                console.log("   Descripci\u00F3n: ".concat(tarea.descripcion));
+                            }
+                        });
+                    }
+                    return [2 /*return*/];
+            }
+        });
+    });
+}
+function eliminarTarea(indice) {
+    if (indice >= 0 && indice < tareas.length) {
+        tareas.splice(indice, 1);
+        return true;
+    }
+    return false;
+}
+function menuEliminarTarea() {
+    return __awaiter(this, void 0, void 0, function () {
+        var respuesta, numero;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    if (tareas.length === 0) {
+                        console.log("\nNo hay tareas para eliminar.");
+                        return [2 /*return*/];
+                    }
+                    console.log("\nTAREAS:");
+                    tareas.forEach(function (tarea, index) {
+                        console.log("".concat(index + 1, ". ").concat(tarea.nombre, " - Estado: ").concat(tarea.estado));
+                    });
+                    return [4 /*yield*/, preguntar("\nIngresá el número de tarea a eliminar (0 para cancelar): ")];
+                case 1:
+                    respuesta = _a.sent();
+                    numero = parseInt(respuesta);
+                    if (numero === 0) {
+                        console.log("Operación cancelada.");
+                        return [2 /*return*/];
+                    }
+                    if (eliminarTarea(numero - 1)) {
+                        console.log("Tarea eliminada correctamente.");
+                    }
+                    else {
+                        console.log("Número de tarea inválido.");
+                    }
+                    return [2 /*return*/];
+            }
+        });
+    });
+}
+function salir() {
+    console.log("\n¡Hasta luego!");
+    rl.close();
+    process.exit(0);
 }

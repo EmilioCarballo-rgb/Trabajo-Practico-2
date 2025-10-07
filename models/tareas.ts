@@ -125,4 +125,71 @@ export async function menuVerTareas(): Promise<void> {
   }
 }
 
+export function buscarTarea(criterio: string): Tarea[] {
+  const criterioLower = criterio.toLowerCase();
+  return tareas.filter(
+    (t) =>
+      t.nombre.toLowerCase().includes(criterioLower) ||
+      (t.descripcion && t.descripcion.toLowerCase().includes(criterioLower))
+  );
+}
+
+export async function menuBuscarTarea(): Promise<void> {
+  const criterio = await preguntar("Ingresá el texto a buscar: ");
+  const resultados = buscarTarea(criterio);
+  
+  if (resultados.length === 0) {
+    console.log("\nNo se encontraron tareas con ese criterio.");
+  } else {
+    console.log("\nTAREAS ENCONTRADAS:");
+    resultados.forEach((tarea, index) => {
+      console.log(`${index + 1}. ${tarea.nombre} - Estado: ${tarea.estado} - Dificultad: ${tarea.dificultad}`);
+      if (tarea.descripcion) {
+        console.log(`   Descripción: ${tarea.descripcion}`);
+      }
+    });
+  }
+}
+
+export function eliminarTarea(indice: number): boolean {
+  if (indice >= 0 && indice < tareas.length) {
+    tareas.splice(indice, 1);
+    return true;
+  }
+  return false;
+}
+
+export async function menuEliminarTarea(): Promise<void> {
+  if (tareas.length === 0) {
+    console.log("\nNo hay tareas para eliminar.");
+    return;
+  }
+  
+  console.log("\nTAREAS:");
+  tareas.forEach((tarea, index) => {
+    console.log(`${index + 1}. ${tarea.nombre} - Estado: ${tarea.estado}`);
+  });
+  
+  const respuesta = await preguntar("\nIngresá el número de tarea a eliminar (0 para cancelar): ");
+  const numero = parseInt(respuesta);
+  
+  if (numero === 0) {
+    console.log("Operación cancelada.");
+    return;
+  }
+  
+  if (eliminarTarea(numero - 1)) {
+    console.log("Tarea eliminada correctamente.");
+  } else {
+    console.log("Número de tarea inválido.");
+  }
+}
+
+export function salir(): void {
+  console.log("\n¡Chaaaauuuu!");
+  rl.close();
+  process.exit(0);
+}
+
+
 
